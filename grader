@@ -1,0 +1,273 @@
+#!/usr/bin/env bash
+#
+# BashGrader - Automated Bash-based Grading System
+# Main CLI Entry Point with Subcommand Router
+#
+
+set -euo pipefail
+
+# Script directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Source configuration and utilities
+source "${SCRIPT_DIR}/src/lib/config.sh"
+source "${SCRIPT_DIR}/src/lib/utils.sh"
+
+# Version information
+readonly VERSION="2.0.0"
+readonly PROGRAM_NAME="BashGrader"
+
+# ============================================================================
+# USAGE AND HELP
+# ============================================================================
+
+usage() {
+    cat << EOF
+${PROGRAM_NAME} v${VERSION} - Automated Grade Management System
+
+USAGE:
+    $(basename "$0") <command> [options]
+
+COMMANDS:
+    combine      Combine multiple exam CSV files into a single grade sheet
+    upload       Upload individual exam CSV files
+    grade        Calculate total marks and generate final grade report
+    update       Update marks for a specific student
+    visualize    Generate performance distribution charts
+    git_init     Initialize a git-like version control system for grades
+    git_commit   Commit current grades with a message
+    git_checkout Restore grades from a previous commit by message or hash
+
+OPTIONS (for specific commands):
+    --help       Show this help message
+    --version    Show version information
+
+EXAMPLES:
+    # Combine all exam CSVs
+    $(basename "$0") combine
+
+    # Upload a new exam file
+    $(basename "$0") upload /path/to/midsem.csv
+
+    # Calculate total marks
+    $(basename "$0") grade
+
+    # Update a student's marks
+    $(basename "$0") update
+
+    # Generate visualizations
+    $(basename "$0") visualize
+
+    # Initialize version control
+    $(basename "$0") git_init /path/to/repo
+
+    # Commit grades
+    $(basename "$0") git_commit -m "Mid-semester assessment complete"
+
+    # Restore from previous commit
+    $(basename "$0") git_checkout -m "Mid-semester assessment complete"
+
+EOF
+    exit 0
+}
+
+version() {
+    echo "${PROGRAM_NAME} v${VERSION}"
+    exit 0
+}
+
+# ============================================================================
+# COMMAND HANDLERS
+# ============================================================================
+
+cmd_combine() {
+    log_info "Starting grade combination process..."
+    
+    if [ ! -d "${DATA_DIR}" ]; then
+        mkdir -p "${DATA_DIR}"
+        log_warn "Created data directory: ${DATA_DIR}"
+    fi
+    
+    bash "${SCRIPT_DIR}/src/core/combine.sh" || die "Combine operation failed"
+    log_success "Grades combined successfully"
+}
+
+cmd_upload() {
+    local file_path="$1"
+    
+    if [ -z "$file_path" ]; then
+        die "Usage: $(basename "$0") upload <file_path>"
+    fi
+    
+    if [ ! -f "$file_path" ]; then
+        die "File not found: $file_path"
+    fi
+    
+    if [ ! -d "${DATA_DIR}" ]; then
+        mkdir -p "${DATA_DIR}"
+    fi
+    
+    local filename=$(basename "$file_path")
+    cp "$file_path" "${DATA_DIR}/"
+    log_success "Uploaded: ${filename} → ${DATA_DIR}/"
+}
+
+cmd_grade() {
+    log_info "Calculating total marks..."
+    
+    if [ ! -f "${DATA_DIR}/main.csv" ]; then
+        die "main.csv not found. Run '$(basename "$0") combine' first"
+    fi
+    
+    bash "${SCRIPT_DIR}/src/core/total.sh" || die "Grade calculation failed"
+    log_success "Total marks calculated and saved to ${DATA_DIR}/main.csv"
+}
+
+cmd_update() {
+    if [ ! -f "${DATA_DIR}/main.csv" ]; then
+        die "main.csv not found. Run '$(basename "$0") combine' first"
+    fi
+    
+    bash "${SCRIPT_DIR}/src/core/update.sh" || die "Update operation failed"
+}
+
+cmd_visualize() {
+    log_info "Generating performance visualizations..."
+    
+    if [ ! -f "${DATA_DIR}/main.csv" ]; then
+        die "main.csv not found. Run '$(basename "$0") combine' first"
+    fi
+    
+    # Check if Python 3 is available
+    if ! command -v python3 &> /dev/null; then
+        die "Python 3 is required for visualization. Please install python3"
+    fi
+    
+    # Check for required Python packages
+    python3 -c "import pandas, matplotlib" 2>/dev/null || {
+        die "Required Python packages missing. Install with: pip3 install pandas matplotlib"
+    }
+    
+    python3 "${SCRIPT_DIR}/src/core/visualize_grades.py" \
+        --input "${DATA_DIR}/main.csv" \
+        --output "${OUTPUT_DIR}" \
+        || die "Visualization failed"
+    
+    log_success "Visualizations generated in: ${OUTPUT_DIR}/"
+}
+
+cmd_git_init() {
+    local repo_path="$1"
+    
+    if [ -z "$repo_path" ]; then
+        die "Usage: $(basename "$0") git_init <repository_path>"
+    fi
+    
+    if [ ! -d "$repo_path" ]; then
+        log_info "Creating repository directory: $repo_path"
+        mkdir -p "$repo_path"
+    fi
+    
+    export repository="$repo_path"
+    bash "${SCRIPT_DIR}/src/git/git_init.sh" || die "Git initialization failed"
+    log_success "Git repository initialized: $repo_path"
+}
+
+cmd_git_commit() {
+    local message="$1"
+    
+    if [ -z "$message" ]; then
+        die "Usage: $(basename "$0") git_commit -m <message>"
+    fi
+    
+    export message="$message"
+    bash "${SCRIPT_DIR}/src/git/git_commit.sh" || die "Commit failed"
+    log_success "Changes committed: '$message'"
+}
+
+cmd_git_checkout() {
+    local hash_or_message="$1"
+    local is_message="$2"
+    
+    if [ -z "$hash_or_message" ]; then
+        die "Usage: $(basename "$0") git_checkout <hash_or_message> [-m]"
+    fi
+    
+    if [ "$is_message" = "-m" ]; then
+        export message="$hash_or_message"
+        bash "${SCRIPT_DIR}/src/git/checkout_message.sh" || die "Checkout by message failed"
+        log_success "Checked out commit: '$hash_or_message'"
+    else
+        export hash_value="$hash_or_message"
+        bash "${SCRIPT_DIR}/src/git/checkout_hashvalue.sh" || die "Checkout by hash failed"
+        log_success "Checked out commit: '$hash_or_message'"
+    fi
+}
+
+# ============================================================================
+# MAIN
+# ============================================================================
+
+main() {
+    # Initialize logging
+    init_logging
+    
+    # Validate environment
+    validate_environment
+    
+    # Parse command line arguments
+    if [ $# -eq 0 ]; then
+        usage
+    fi
+    
+    local command="$1"
+    shift || true
+    
+    case "$command" in
+        combine)
+            cmd_combine "$@"
+            ;;
+        upload)
+            cmd_upload "$@"
+            ;;
+        grade)
+            cmd_grade "$@"
+            ;;
+        update)
+            cmd_update "$@"
+            ;;
+        visualize)
+            cmd_visualize "$@"
+            ;;
+        git_init)
+            cmd_git_init "$@"
+            ;;
+        git_commit)
+            if [ "${1:-}" = "-m" ]; then
+                shift
+                cmd_git_commit "${1:-}"
+            else
+                die "Usage: $(basename "$0") git_commit -m <message>"
+            fi
+            ;;
+        git_checkout)
+            if [ "${1:-}" = "-m" ]; then
+                shift
+                cmd_git_checkout "${1:-}" "-m"
+            else
+                cmd_git_checkout "${1:-}"
+            fi
+            ;;
+        --help|-h|help)
+            usage
+            ;;
+        --version|-v|version)
+            version
+            ;;
+        *)
+            die "Unknown command: '$command'. Use '$(basename "$0") --help' for usage information"
+            ;;
+    esac
+}
+
+main "$@"

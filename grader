@@ -7,7 +7,7 @@ usage() {
     echo "Usage: ./grader upload <exam.csv>"
 }
 
-if [ "$command" = "upload" ]; then
+if [ "$#" -eq 2 ] && [ "$command" = "upload" ]; then
     upload_exam "$2"
 else
     usage >&2

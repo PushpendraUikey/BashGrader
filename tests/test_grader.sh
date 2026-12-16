@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Run with: bash tests/test_grader.sh
+
+project="$(cd "$(dirname "$0")/.." && pwd)"
+
+# Work in a temporary folder, so the test never touches real data.
+workdir="$(mktemp -d)"
+trap 'rm -rf "$workdir"' EXIT
+cd "$workdir" || exit 1
+
+printf 'Roll_Number,Name,Marks\n22B001,Asha,18\n' > quiz1.csv
+
+"$project/grader" upload quiz1.csv
+
+if cmp quiz1.csv data/quiz1.csv; then
+    echo "PASS: grader uploads the exam into data/"
+else
+    echo "FAIL: grader uploads the exam into data/"
+    exit 1
+fi

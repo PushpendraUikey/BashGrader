@@ -10,14 +10,24 @@ cd "$workdir" || exit 1
 
 mkdir -p data
 printf 'Roll_Number,Name,Marks\n22B001,Asha,18\n' > data/quiz1.csv
-printf 'Roll_Number,Name,Marks\n22B002,Bob,20\n' > data/quiz2.csv
+printf 'Roll_Number,Name,Marks\n22B002,Bob Kumar,20\n' > data/quiz2.csv
 
-expected=$'22B001,Asha\n22B002,Bob'
+expected=$'22B001,Asha\n22B002,Bob Kumar'
 output="$(list_students)"
 
 if [ "$output" = "$expected" ]; then
     echo "PASS: list_students lists all students in data/*.csv"
 else
     echo "FAIL: list_students lists all students in data/*.csv" >&2
+    exit 1
+fi
+
+printf 'Roll_Number,Name,Marks\n22B001,asha,13\n' > data/quiz3.csv
+
+output="$(list_students)"
+if [ "$output" = "$expected" ]; then
+    echo "PASS: list_students lists unique students in data/*.csv"
+else
+    echo "FAIL: list_students lists unique students in data/*.csv" >&2
     exit 1
 fi

@@ -18,3 +18,12 @@ else
     echo "FAIL: grader uploads the exam into data/"
     exit 1
 fi
+
+"$project/grader" uplod quiz1.csv
+status=$?
+if [ "$status" -ne 0 ]; then
+    echo "PASS: grader exits with error code when command is invalid"
+else
+    echo "FAIL: grader exits with error code when command is invalid"
+    exit 1
+fi

@@ -44,3 +44,13 @@ else
     echo "FAIL: grader prints usage when upload has two files"
     exit 1
 fi
+
+"$project/grader" upload quiz2.csv
+output="$("$project/grader" combine 2>&1)"
+expected=$'Roll_Number,Name,quiz1,quiz2\n22B001,Asha,18,a\n22B002,Bob,a,20'
+if [ "$output" = "$expected" ]; then
+    echo "PASS: grader combines all exams correctly"
+else
+    echo "FAIL: grader combines all exams correctly"
+    exit 1
+fi

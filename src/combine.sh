@@ -39,3 +39,27 @@ table_header() {
 
     echo "$header"
 }
+
+# Print one table with every student and their marks in every exam.
+combine_exams() {
+    local roll_number
+    local name
+    local marks
+    local exam
+    local student_marks
+
+    table_header
+
+    list_students | while IFS=, read -r roll_number name; do
+        student_marks="$roll_number,$name"
+
+        for exam in data/*.csv; do
+            if [ -f "$exam" ]; then
+                marks="$(find_marks "$exam" "$roll_number")"
+                student_marks="$student_marks,$marks"
+            fi
+        done
+
+        echo "$student_marks"
+    done
+}

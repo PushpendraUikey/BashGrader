@@ -56,3 +56,12 @@ else
     echo "FAIL: table_header prints the correct header" >&2
     exit 1
 fi
+
+combine_output="$(combine_exams)"
+expected_output=$'Roll_Number,Name,quiz1,quiz2,quiz3\n22B001,Asha,18,a,13\n22B002,Bob Kumar,a,20,a'
+if [ "$combine_output" = "$expected_output" ]; then
+    echo "PASS: combine_exams combines all exams correctly"
+else
+    echo "FAIL: combine_exams combines all exams correctly" >&2
+    exit 1
+fi

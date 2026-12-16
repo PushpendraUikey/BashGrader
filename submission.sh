@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 if [ "$1" == "combine" ]; then
-    ./combine.sh
+    bash combine.sh
 
 elif [ "$1" == "upload" ]; then                       # copies files into current directory 
     if [ $# -eq 2 ]; then
@@ -20,7 +20,7 @@ elif [ "$1" == "git_init" ]; then
             echo "Provide the directory path."
             exit 1
         fi
-        ./git_init.sh
+        bash git_init.sh
     else
         echo "Usage: bash submission.sh git_init <remote_repository>"
     fi
@@ -28,7 +28,7 @@ elif [ "$1" == "git_init" ]; then
 elif [ "$1" == "git_commit" ] && [ "$2" == "-m" ]; then
     if [ $# -eq 3 ]; then
         export message="$3"
-        ./git_commit.sh
+        bash git_commit.sh
     else
         echo "Usage: bash submission.sh git_commit -m <message>"
     fi
@@ -36,16 +36,16 @@ elif [ "$1" == "git_commit" ] && [ "$2" == "-m" ]; then
 elif [ "$1" == "git_checkout" ] && [ "$2" == "-m" ]; then 
     if [ $# -eq 3 ]; then
         export message="$3"
-        ./checkout_message.sh
+        bash checkout_message.sh
     else 
         echo "Usage: bash submission.sh git_checkout -m <message>"
     fi
 
 elif [ $# -eq 2 ] && [ "$1" == "git_checkout" ]; then 
     export hash_value="$2"
-    ./checkout_hashvalue.sh
+    bash checkout_hashvalue.sh
 
 elif [ "$1" == "update" ]; then
-    ./update.sh
+    bash update.sh
 fi
 

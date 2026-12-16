@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Run with: bash tests/test_combine.sh
+
+project="$(cd "$(dirname "$0")/.." && pwd)"
+source "$project/src/combine.sh"
+
+workdir="$(mktemp -d)"
+trap 'rm -rf "$workdir"' EXIT
+cd "$workdir" || exit 1
+
+mkdir -p data
+printf 'Roll_Number,Name,Marks\n22B001,Asha,18\n' > data/quiz1.csv
+printf 'Roll_Number,Name,Marks\n22B002,Bob,20\n' > data/quiz2.csv
+
+expected=$'22B001,Asha\n22B002,Bob'
+output="$(list_students)"
+
+if [ "$output" = "$expected" ]; then
+    echo "PASS: list_students lists all students in data/*.csv"
+else
+    echo "FAIL: list_students lists all students in data/*.csv" >&2
+    exit 1
+fi

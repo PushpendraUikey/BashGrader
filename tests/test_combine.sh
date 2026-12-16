@@ -31,3 +31,19 @@ else
     echo "FAIL: list_students lists unique students in data/*.csv" >&2
     exit 1
 fi
+
+output="$(find_marks data/quiz1.csv 22B001)"
+if [ "$output" = "18" ]; then
+    echo "PASS: find_marks finds marks for a student"
+else
+    echo "FAIL: find_marks finds marks for a student" >&2
+    exit 1
+fi
+
+output="$(find_marks data/quiz1.csv 22B003)"
+if [ "$output" = "a" ]; then
+    echo "PASS: find_marks returns 'a' for absent student"
+else
+    echo "FAIL: find_marks returns 'a' for absent student" >&2
+    exit 1
+fi

@@ -47,3 +47,12 @@ else
     echo "FAIL: find_marks returns 'a' for absent student" >&2
     exit 1
 fi
+
+output_header="$(table_header)"
+expected_header="Roll_Number,Name,quiz1,quiz2,quiz3"
+if [ "$output_header" = "$expected_header" ]; then
+    echo "PASS: table_header prints the correct header"
+else
+    echo "FAIL: table_header prints the correct header" >&2
+    exit 1
+fi

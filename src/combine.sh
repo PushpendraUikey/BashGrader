@@ -23,3 +23,19 @@ find_marks() {
         echo "$marks"
     fi
 }
+
+# Print the first line of the combined table, with one column per exam.
+table_header() {
+    local exam
+    local exam_name
+    local header="Roll_Number,Name"
+
+    for exam in data/*.csv; do
+        if [ -f "$exam" ]; then
+            exam_name="$(basename "$exam" .csv)"
+            header="$header,$exam_name"
+        fi
+    done
+
+    echo "$header"
+}

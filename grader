@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+source "$(dirname "$0")/src/upload.sh"
+
+command="$1"
+
+usage() {
+    echo "Usage: ./grader upload <exam.csv>"
+}
+
+if [ "$#" -eq 2 ] && [ "$command" = "upload" ]; then
+    upload_exam "$2"
+else
+    usage >&2
+    exit 1
+fi

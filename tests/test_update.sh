@@ -20,3 +20,11 @@ else
     echo "FAIL: set_marks changes only the given student's marks" >&2
     exit 1
 fi
+
+set_marks data/quiz1.csv 22B003 15
+if [ "$?" -ne 0 ]; then
+    echo "PASS: set_marks returns error code when student is not found"
+else
+    echo "FAIL: set_marks returns error code when student is not found" >&2
+    exit 1
+fi

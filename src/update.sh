@@ -3,6 +3,11 @@ set_marks() {
     local file="$1"
     local roll_number="$2"
     local marks="$3"
+
+    cut -d, -f1 "$file" | grep -qxF "$roll_number" || {
+        echo "Error: Roll number $roll_number is not in $file" >&2
+        return 1
+    }
     # Alternative with sed:
     # sed -i "/^${roll_number},/s/[^,]*$/${marks}/" "$file"
 

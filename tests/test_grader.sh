@@ -63,3 +63,13 @@ else
     echo "FAIL: grader totals all exams correctly"
     exit 1
 fi
+
+"$project/grader" update quiz1.csv 22B001 20
+output="$("$project/grader" total 2>&1)"
+expected=$'Roll_Number,Name,quiz1,quiz2,Total\n22B001,Asha,20,a,20\n22B002,Bob,a,20,20'
+if [ "$output" = "$expected" ]; then
+    echo "PASS: grader updates a student's marks correctly"
+else
+    echo "FAIL: grader updates a student's marks correctly"
+    exit 1
+fi

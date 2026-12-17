@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Run with: bash tests/test_update.sh
+
+project="$(cd "$(dirname "$0")/.." && pwd)"
+source "$project/src/update.sh"
+
+workdir="$(mktemp -d)"
+trap 'rm -rf "$workdir"' EXIT
+cd "$workdir" || exit 1
+
+mkdir -p data
+printf 'Roll_Number,Name,Marks\n22B001,Asha,18\n22B002,Bob Kumar,20\n' > data/quiz1.csv
+
+set_marks data/quiz1.csv 22B001 19
+output="$(cat data/quiz1.csv)"
+expected=$'Roll_Number,Name,Marks\n22B001,Asha,19\n22B002,Bob Kumar,20'
+if [ "$output" = "$expected" ]; then
+    echo "PASS: set_marks changes only the given student's marks"
+else
+    echo "FAIL: set_marks changes only the given student's marks" >&2
+    exit 1
+fi

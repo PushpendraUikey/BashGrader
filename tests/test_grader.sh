@@ -54,3 +54,12 @@ else
     echo "FAIL: grader combines all exams correctly"
     exit 1
 fi
+
+output="$("$project/grader" total 2>&1)"
+expected=$'Roll_Number,Name,quiz1,quiz2,Total\n22B001,Asha,18,a,18\n22B002,Bob,a,20,20'
+if [ "$output" = "$expected" ]; then
+    echo "PASS: grader totals all exams correctly"
+else
+    echo "FAIL: grader totals all exams correctly"
+    exit 1
+fi

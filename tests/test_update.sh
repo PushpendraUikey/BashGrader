@@ -28,3 +28,12 @@ else
     echo "FAIL: set_marks returns error code when student is not found" >&2
     exit 1
 fi
+
+output="$(set_marks data/quiz9.csv 22B001 19 2>&1)"
+expected="Error: File data/quiz9.csv does not exist"
+if [ "$output" = "$expected" ]; then
+    echo "PASS: set_marks returns error message when file does not exist"
+else
+    echo "FAIL: set_marks returns error message when file does not exist" >&2
+    exit 1
+fi
